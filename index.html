@@ -240,7 +240,7 @@
             letter-spacing: 1px;
         }
         .highlight-pulse::after {
-            content: 'УДВОИМ БАЛАНС';
+            content: '10 000 КЛИКОВ';
             position: absolute; inset: 0;
             background: linear-gradient(90deg, #34d399, #6ee7b7, #fff, #6ee7b7, #34d399);
             background-size: 300% 100%;
@@ -341,6 +341,31 @@
         .submit-btn:active { transform: scale(0.98); }
         .submit-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
+        /* ===== Personal greeting ===== */
+        .personal-greeting {
+            background: linear-gradient(135deg, rgba(42, 171, 238, 0.12), rgba(180, 122, 255, 0.12));
+            border: 1px solid rgba(42, 171, 238, 0.25);
+            border-radius: 16px; padding: 16px 20px; margin-bottom: 8px;
+            animation: fadeInDown 0.5s ease;
+        }
+        .pg-hello {
+            font-size: 18px; font-weight: 800; color: #fff; margin-bottom: 4px;
+        }
+        .pg-hello span { color: var(--accent); }
+        .pg-message { font-size: 13px; color: var(--text-mid); line-height: 1.5; }
+
+        /* ===== Contact ===== */
+        .contact-block { margin-top: 16px; padding-bottom: 20px; }
+        .contact-btn {
+            display: flex; align-items: center; justify-content: center; gap: 10px;
+            width: 100%; padding: 14px; border-radius: 14px;
+            background: rgba(42, 171, 238, 0.12); border: 1px solid rgba(42, 171, 238, 0.25);
+            color: var(--accent); font-size: 14px; font-weight: 700;
+            text-decoration: none; font-family: 'Manrope', sans-serif;
+            transition: background 0.2s, transform 0.15s;
+        }
+        .contact-btn:active { transform: scale(0.98); background: rgba(42, 171, 238, 0.2); }
+
         /* ===== Misc ===== */
         .ref-info {
             text-align: center; font-size: 11px; color: var(--text-dim); margin-top: -6px; font-weight: 600;
@@ -368,6 +393,12 @@
 
     <div class="container">
 
+        <!-- Personal greeting (hidden by default) -->
+        <div class="personal-greeting" id="personalGreeting" style="display:none;">
+            <div class="pg-hello">Привет, <span id="pgName"></span>!</div>
+            <div class="pg-message" id="pgMessage"></div>
+        </div>
+
         <!-- Hero -->
         <div class="hero">
             <div class="brand"><b>Network</b> &middot; 3+ года на рынке</div>
@@ -388,7 +419,7 @@
                 <div class="compare-header good">Network</div>
                 <div class="compare-item good">Стабильный рост без скачков и падений</div>
                 <div class="compare-item good">Гибкие настройки под ваши цели</div>
-                <div class="compare-item good">+52% средний рост за 2-3 мес</div>
+                <div class="compare-item good">+52% средний рост за 1-2 недели</div>
                 <div class="compare-item good">Детальная отчётность по рублям</div>
             </div>
         </div>
@@ -404,12 +435,12 @@
         <!-- CTA -->
         <div class="cta-card">
             <div class="cta-offer">
-                <div class="offer-text">Переходите — <span class="highlight-pulse">УДВОИМ БАЛАНС</span></div>
-                <div class="offer-sub">Промокод = <b>бонус на первое пополнение</b></div>
+                <div class="offer-text">Бонус — <span class="highlight-pulse">10 000 КЛИКОВ</span></div>
+                <div class="offer-sub">При регистрации по промокоду — <b>бесплатно на старте</b></div>
             </div>
 
             <div class="promo-row">
-                <span class="code" id="promoCode">WELCOME</span>
+                <span class="code" id="promoCode">REVOLUTERRA</span>
                 <button class="copy-btn" id="copyBtn" onclick="copyPromo()">Скопировать</button>
             </div>
 
@@ -515,14 +546,22 @@
             </div>
         </div>
 
+        <!-- Contact button -->
+        <div class="contact-block">
+            <a class="contact-btn" href="https://t.me/someones_busy" target="_blank" onclick="trackEvent('click_contact')">
+                <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#fff;flex-shrink:0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.66-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.37-.49 1.02-.75 3.99-1.74 6.65-2.89 7.99-3.45 3.8-1.6 4.59-1.88 5.1-1.89.11 0 .37.03.54.17.14.12.18.28.2.45-.01.06.01.24 0 .38z"/></svg>
+                По всем вопросам — напишите мне
+            </a>
+        </div>
+
     </div>
 
     <div class="toast" id="toast"></div>
 
     <script>
         const REDIRECT_BASE_URL = 'https://beta.mama-ya-nakrutchik.ru/register';
-        const API_URL = 'http://90.156.255.17:5050'; // Will be replaced with Vercel URL
-        const DEFAULT_PROMO = 'WELCOME';
+        const API_URL = 'https://90.156.255.17'; // Will be replaced with Vercel URL
+        const DEFAULT_PROMO = 'REVOLUTERRA';
 
         const tg = window.Telegram?.WebApp;
         let tgUser = null, refId = null, promoCode = DEFAULT_PROMO;
@@ -548,8 +587,26 @@
             tg.MainButton.show();
             tg.MainButton.onClick(() => handleTgAuth());
 
+            // Check personalization
+            if (tgUser?.id) {
+                fetch(`${API_URL}/api/contact?tg_id=${tgUser.id}`)
+                    .then(r => r.ok ? r.json() : null)
+                    .then(data => {
+                        if (data && data.found) {
+                            const pg = document.getElementById('personalGreeting');
+                            document.getElementById('pgName').textContent = data.name || tgUser.first_name;
+                            document.getElementById('pgMessage').textContent = data.message || 'Мы подготовили для вас персональное предложение';
+                            if (data.promo) {
+                                promoCode = data.promo;
+                                document.getElementById('promoCode').textContent = data.promo;
+                            }
+                            pg.style.display = 'block';
+                        }
+                    }).catch(() => {});
+            }
+
             // Log visit
-            fetch('/api/visit', {
+            fetch(`${API_URL}/api/visit`, {
                 method: 'POST',
                 headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({
@@ -583,6 +640,7 @@
         function copyPromo() {
             const code = document.getElementById('promoCode').textContent;
             navigator.clipboard.writeText(code).then(() => {
+                trackEvent('copy_promo');
                 const btn = document.getElementById('copyBtn');
                 btn.textContent = 'Готово!'; btn.classList.add('copied');
                 if (tg) tg.HapticFeedback.notificationOccurred('success');
@@ -593,7 +651,7 @@
         function handleTgAuth() {
             const btn = document.getElementById('tgBtn');
             btn.disabled = true; btn.textContent = 'Перенаправление...';
-            fetch('/api/visit', {
+            fetch(`${API_URL}/api/visit`, {
                 method: 'POST', headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ event: 'click_tg_auth', tg_id: tgUser?.id, tg_username: tgUser?.username, tg_name: tgUser?.first_name, ref: refId, promo: promoCode })
             }).catch(() => {});
@@ -620,7 +678,7 @@
             if (!email) return;
             const btn = document.getElementById('submitBtn');
             btn.disabled = true; btn.textContent = 'Перенаправление...';
-            fetch('/api/visit', {
+            fetch(`${API_URL}/api/visit`, {
                 method: 'POST', headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ event: 'click_email', email, tg_id: tgUser?.id, tg_username: tgUser?.username, tg_name: tgUser?.first_name, ref: refId, promo: promoCode })
             }).catch(() => {});
@@ -638,6 +696,13 @@
                 tg ? tg.openLink(url) : window.open(url, '_blank');
                 setTimeout(() => { btn.disabled = false; btn.textContent = 'Получить доступ по email'; }, 2000);
             }, 500);
+        }
+
+        function trackEvent(event) {
+            fetch(`${API_URL}/api/visit`, {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ event, tg_id: tgUser?.id, tg_username: tgUser?.username, tg_name: tgUser?.first_name, ref: refId, promo: promoCode })
+            }).catch(() => {});
         }
 
         function showToast(msg) {
