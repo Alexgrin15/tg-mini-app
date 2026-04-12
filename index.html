@@ -655,7 +655,7 @@
                 method: 'POST', headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ event: 'click_tg_auth', tg_id: tgUser?.id, tg_username: tgUser?.username, tg_name: tgUser?.first_name, ref: refId, promo: promoCode })
             }).catch(() => {});
-            const url = `${REDIRECT_BASE_URL}?ref=130151596&promo=REVOLUTERRA&utm_source=telegram&utm_medium=miniapp&utm_campaign=pf_promo&utm_content=REVOLUTERRA`;
+            const url = `${REDIRECT_BASE_URL}?ref=130151596&utm_source=REVOLUTERRA`;
             showToast('Открываем панель...');
             if (tg) tg.HapticFeedback.notificationOccurred('success');
             setTimeout(() => {
@@ -674,7 +674,7 @@
                 method: 'POST', headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ event: 'click_email', email, tg_id: tgUser?.id, tg_username: tgUser?.username, tg_name: tgUser?.first_name, ref: refId, promo: promoCode })
             }).catch(() => {});
-            const url = `${REDIRECT_BASE_URL}?ref=130151596&promo=REVOLUTERRA&utm_source=telegram&utm_medium=miniapp&utm_campaign=pf_promo&utm_content=REVOLUTERRA`;
+            const url = `${REDIRECT_BASE_URL}?ref=130151596&utm_source=REVOLUTERRA`;
             showToast('Открываем панель...');
             if (tg) tg.HapticFeedback.notificationOccurred('success');
             setTimeout(() => {
