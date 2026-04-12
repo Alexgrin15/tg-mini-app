@@ -367,11 +367,6 @@
         .contact-btn:active { transform: scale(0.98); background: rgba(42, 171, 238, 0.2); }
 
         /* ===== Misc ===== */
-        .ref-info {
-            text-align: center; font-size: 11px; color: var(--text-dim); margin-top: -6px; font-weight: 600;
-        }
-        .ref-info span { color: var(--accent2); font-weight: 700; }
-
         .toast {
             position: fixed; bottom: 100px; left: 50%;
             transform: translateX(-50%) translateY(20px);
@@ -456,10 +451,6 @@
                 <button type="submit" class="submit-btn" id="submitBtn">Получить доступ по email</button>
             </form>
             <div style="text-align:center;font-size:11px;color:var(--text-dim);margin-top:10px;font-weight:500;">Бесплатно. Без карты. Доступ за 30 секунд</div>
-        </div>
-
-        <div class="ref-info" id="refInfo" style="display:none;">
-            Приглашение от <span id="refUser"></span>
         </div>
 
         <!-- SVG Chart -->
@@ -550,7 +541,7 @@
         <div class="contact-block">
             <a class="contact-btn" href="https://t.me/network_pf_promo_bot" target="_blank" onclick="trackEvent('click_contact')">
                 <svg viewBox="0 0 24 24" style="width:20px;height:20px;fill:#fff;flex-shrink:0"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.66-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.37-.49 1.02-.75 3.99-1.74 6.65-2.89 7.99-3.45 3.8-1.6 4.59-1.88 5.1-1.89.11 0 .37.03.54.17.14.12.18.28.2.45-.01.06.01.24 0 .38z"/></svg>
-                По всем вопросам — напишите мне
+                Поддержка — задать вопрос
             </a>
         </div>
 
@@ -559,29 +550,18 @@
     <div class="toast" id="toast"></div>
 
     <script>
-        const REDIRECT_BASE_URL = 'https://beta.mama-ya-nakrutchik.ru/';
-        const API_URL = 'https://90.156.255.17'; // Will be replaced with Vercel URL
-        const DEFAULT_PROMO = 'REVOLUTERRA';
+        const REDIRECT_URL = 'https://beta.mama-ya-nakrutchik.ru/?ref=130151596&utm_source=promo_REVOLUTERRA';
+        const API_URL = 'https://90.156.255.17';
+        const PROMO_CODE = 'REVOLUTERRA';
 
         const tg = window.Telegram?.WebApp;
-        let tgUser = null, refId = null, promoCode = DEFAULT_PROMO;
+        let tgUser = null;
 
         if (tg) {
             tg.ready(); tg.expand();
             try { tg.setHeaderColor('#080810'); tg.setBackgroundColor('#080810'); } catch(e) {}
             tgUser = tg.initDataUnsafe?.user || null;
 
-            const sp = tg.initDataUnsafe?.start_param || '';
-            if (sp) {
-                const r = sp.match(/ref_([^_]+)/), p = sp.match(/promo_(.+)/);
-                if (r) refId = r[1];
-                if (p) promoCode = p[1];
-            }
-            document.getElementById('promoCode').textContent = promoCode;
-            if (refId) {
-                document.getElementById('refInfo').style.display = 'block';
-                document.getElementById('refUser').textContent = refId;
-            }
             tg.MainButton.setText('Получить доступ');
             tg.MainButton.color = '#2AABEE';
             tg.MainButton.show();
@@ -596,10 +576,6 @@
                             const pg = document.getElementById('personalGreeting');
                             document.getElementById('pgName').textContent = data.name || tgUser.first_name;
                             document.getElementById('pgMessage').textContent = data.message || 'Мы подготовили для вас персональное предложение';
-                            if (data.promo) {
-                                promoCode = data.promo;
-                                document.getElementById('promoCode').textContent = data.promo;
-                            }
                             pg.style.display = 'block';
                         }
                     }).catch(() => {});
@@ -614,8 +590,7 @@
                     tg_id: tgUser?.id,
                     tg_username: tgUser?.username,
                     tg_name: tgUser?.first_name,
-                    ref: refId,
-                    promo: promoCode
+                    promo: PROMO_CODE
                 })
             }).catch(() => {});
         }
@@ -638,8 +613,7 @@
         })();
 
         function copyPromo() {
-            const code = document.getElementById('promoCode').textContent;
-            navigator.clipboard.writeText(code).then(() => {
+            navigator.clipboard.writeText(PROMO_CODE).then(() => {
                 trackEvent('copy_promo');
                 const btn = document.getElementById('copyBtn');
                 btn.textContent = 'Готово!'; btn.classList.add('copied');
@@ -651,15 +625,11 @@
         function handleTgAuth() {
             const btn = document.getElementById('tgBtn');
             btn.disabled = true; btn.textContent = 'Перенаправление...';
-            fetch(`${API_URL}/api/visit`, {
-                method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ event: 'click_tg_auth', tg_id: tgUser?.id, tg_username: tgUser?.username, tg_name: tgUser?.first_name, ref: refId, promo: promoCode })
-            }).catch(() => {});
-            const url = `${REDIRECT_BASE_URL}?ref=130151596&utm_source=promo_REVOLUTERRA`;
+            trackEvent('click_tg_auth');
             showToast('Открываем панель...');
             if (tg) tg.HapticFeedback.notificationOccurred('success');
             setTimeout(() => {
-                tg ? tg.openLink(url) : window.open(url, '_blank');
+                tg ? tg.openLink(REDIRECT_URL) : window.open(REDIRECT_URL, '_blank');
                 setTimeout(() => { btn.disabled = false; btn.innerHTML = '<svg viewBox="0 0 24 24" style="width:22px;height:22px;fill:#fff"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69.01-.03.01-.14-.07-.2-.08-.06-.19-.04-.27-.02-.12.02-1.96 1.25-5.54 3.66-.52.36-1 .53-1.42.52-.47-.01-1.37-.26-2.03-.48-.82-.27-1.47-.42-1.42-.88.03-.24.37-.49 1.02-.75 3.99-1.74 6.65-2.89 7.99-3.45 3.8-1.6 4.59-1.88 5.1-1.89.11 0 .37.03.54.17.14.12.18.28.2.45-.01.06.01.24 0 .38z"/></svg> Получить доступ через Telegram'; }, 2000);
             }, 500);
         }
@@ -670,15 +640,11 @@
             if (!email) return;
             const btn = document.getElementById('submitBtn');
             btn.disabled = true; btn.textContent = 'Перенаправление...';
-            fetch(`${API_URL}/api/visit`, {
-                method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ event: 'click_email', email, tg_id: tgUser?.id, tg_username: tgUser?.username, tg_name: tgUser?.first_name, ref: refId, promo: promoCode })
-            }).catch(() => {});
-            const url = `${REDIRECT_BASE_URL}?ref=130151596&utm_source=promo_REVOLUTERRA`;
+            trackEvent('click_email');
             showToast('Открываем панель...');
             if (tg) tg.HapticFeedback.notificationOccurred('success');
             setTimeout(() => {
-                tg ? tg.openLink(url) : window.open(url, '_blank');
+                tg ? tg.openLink(REDIRECT_URL) : window.open(REDIRECT_URL, '_blank');
                 setTimeout(() => { btn.disabled = false; btn.textContent = 'Получить доступ по email'; }, 2000);
             }, 500);
         }
@@ -686,7 +652,7 @@
         function trackEvent(event) {
             fetch(`${API_URL}/api/visit`, {
                 method: 'POST', headers: {'Content-Type': 'application/json'},
-                body: JSON.stringify({ event, tg_id: tgUser?.id, tg_username: tgUser?.username, tg_name: tgUser?.first_name, ref: refId, promo: promoCode })
+                body: JSON.stringify({ event, tg_id: tgUser?.id, tg_username: tgUser?.username, tg_name: tgUser?.first_name, promo: PROMO_CODE })
             }).catch(() => {});
         }
 
