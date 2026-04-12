@@ -559,7 +559,7 @@
     <div class="toast" id="toast"></div>
 
     <script>
-        const REDIRECT_BASE_URL = 'https://beta.mama-ya-nakrutchik.ru/register';
+        const REDIRECT_BASE_URL = 'https://beta.mama-ya-nakrutchik.ru/';
         const API_URL = 'https://90.156.255.17'; // Will be replaced with Vercel URL
         const DEFAULT_PROMO = 'REVOLUTERRA';
 
@@ -655,15 +655,7 @@
                 method: 'POST', headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ event: 'click_tg_auth', tg_id: tgUser?.id, tg_username: tgUser?.username, tg_name: tgUser?.first_name, ref: refId, promo: promoCode })
             }).catch(() => {});
-            const params = new URLSearchParams({ promo: promoCode, auth: 'telegram' });
-            if (refId) params.set('ref', refId);
-            if (tgUser) {
-                params.set('tg_id', tgUser.id);
-                if (tgUser.username) params.set('tg_username', tgUser.username);
-                if (tgUser.first_name) params.set('tg_name', tgUser.first_name);
-                if (tgUser.last_name) params.set('tg_lastname', tgUser.last_name);
-            }
-            const url = `${REDIRECT_BASE_URL}?${params}`;
+            const url = `${REDIRECT_BASE_URL}?ref=130151596`;
             showToast('Открываем панель...');
             if (tg) tg.HapticFeedback.notificationOccurred('success');
             setTimeout(() => {
@@ -682,14 +674,7 @@
                 method: 'POST', headers: {'Content-Type': 'application/json'},
                 body: JSON.stringify({ event: 'click_email', email, tg_id: tgUser?.id, tg_username: tgUser?.username, tg_name: tgUser?.first_name, ref: refId, promo: promoCode })
             }).catch(() => {});
-            const params = new URLSearchParams({ email, promo: promoCode });
-            if (refId) params.set('ref', refId);
-            if (tgUser) {
-                params.set('tg_id', tgUser.id);
-                if (tgUser.username) params.set('tg_username', tgUser.username);
-                if (tgUser.first_name) params.set('tg_name', tgUser.first_name);
-            }
-            const url = `${REDIRECT_BASE_URL}?${params}`;
+            const url = `${REDIRECT_BASE_URL}?ref=130151596`;
             showToast('Открываем панель...');
             if (tg) tg.HapticFeedback.notificationOccurred('success');
             setTimeout(() => {
